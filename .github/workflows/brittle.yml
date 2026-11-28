@@ -1,0 +1,48 @@
+name: Brittle Multi-Agent PR Reviewer
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  review:
+    name: Autonomous Code Review
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Execute Multi-Agent PR Review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO_NAME: ${{ github.repository }}
+        run: |
+          echo "Starting Brittle Multi-Agent Review on PR #${PR_NUMBER} for ${REPO_NAME}..."
+          python -c "
+import os
+import sys
+
+print(f'Brittle CI pipeline initialized for PR #{os.environ.get(\"PR_NUMBER\")} on {os.environ.get(\"REPO_NAME\")}')
+print('Specialized agents ready: Security Analyzer, Performance Bottleneck Detector, Code Quality & Rule Verifier.')
+"

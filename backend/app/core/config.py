@@ -85,8 +85,8 @@ class Settings(BaseSettings):
     # AI / LLM Models (Google Gemini & Fallback Groq)
     GEMINI_API_KEY: Optional[str] = None
     GROQ_API_KEY: Optional[str] = None
-    DEFAULT_REVIEW_MODEL: str = "gemini-2.5-pro"
-    FAST_SUMMARY_MODEL: str = "gemini-2.5-flash"
+    DEFAULT_REVIEW_MODEL: str = "models/gemini-3.5-flash-lite"
+    FAST_SUMMARY_MODEL: str = "models/gemini-3.5-flash-lite"
     EMBEDDING_MODEL: str = "gemini-embedding-001"
     FALLBACK_LLM_PROVIDER: str = "groq"
     FALLBACK_MODEL: str = "qwen-2.5-coder-32b"

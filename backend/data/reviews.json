@@ -1,14 +1,14 @@
 [
   {
-    "id": 291,
+    "id": 522,
     "repository_id": 1,
-    "pr_number": 12,
-    "head_sha": "d9202e42161a712f7422d65a3fef64325c1880df",
-    "base_sha": "02c50749e378cddbbc9e69134e7077f45d87e2dd",
-    "title": "feat(auth): add OAuth2 refresh token rotation and session caching #12",
+    "pr_number": 55,
+    "head_sha": "42dd8dcb8017c19c4c88d9d3040cda52ac3d9e30",
+    "base_sha": "e8b99eeda6860637f3ced3c7e182a006541487ef",
+    "title": "feat(auth): add OAuth2 refresh token rotation and session caching #55",
     "author": "octocat",
     "state": "COMPLETED",
-    "summary": "Automated Brittle AI multi-agent code review passed for PR #12.\nSecurity agent detected an unescaped SQL statement. Performance agent flagged synchronous I/O. Quality agent verified architectural consistency.",
+    "summary": "Automated Brittle AI multi-agent code review passed for PR #55.\nSecurity agent detected an unescaped SQL statement. Performance agent flagged synchronous I/O. Quality agent verified architectural consistency.",
     "risk_score": 6,
     "recommendation": "REQUEST_CHANGES",
     "security_issues_count": 1,
@@ -49,19 +49,19 @@
         "suggestion": "def get_session_info(self) -> Dict[str, Any]:"
       }
     ],
-    "created_at": "2026-11-27T19:14:23.661339",
-    "updated_at": "2026-11-27T19:14:23.661363"
+    "created_at": "2026-11-28T18:29:07.922774",
+    "updated_at": "2026-11-28T18:29:07.922823"
   },
   {
-    "id": 316,
+    "id": 342,
     "repository_id": 1,
-    "pr_number": 36,
-    "head_sha": "d6f0855393b61fda7a3ac2f77fb7df4b3831a754",
-    "base_sha": "06ccd9e5827d91f0b4dbaab8d3260eb2a42ae562",
-    "title": "feat(auth): add OAuth2 refresh token rotation and session caching #36",
+    "pr_number": 10,
+    "head_sha": "2d5d825c43f7f7c2e22fa0759645ba6e1d2c84dd",
+    "base_sha": "81e16764f06d43c282ed2901d70f52de18161571",
+    "title": "feat(auth): add OAuth2 refresh token rotation and session caching #10",
     "author": "octocat",
     "state": "COMPLETED",
-    "summary": "Automated Brittle AI multi-agent code review passed for PR #36.\nSecurity agent detected an unescaped SQL statement. Performance agent flagged synchronous I/O. Quality agent verified architectural consistency.",
+    "summary": "Automated Brittle AI multi-agent code review passed for PR #10.\nSecurity agent detected an unescaped SQL statement. Performance agent flagged synchronous I/O. Quality agent verified architectural consistency.",
     "risk_score": 6,
     "recommendation": "REQUEST_CHANGES",
     "security_issues_count": 1,
@@ -102,19 +102,19 @@
         "suggestion": "def get_session_info(self) -> Dict[str, Any]:"
       }
     ],
-    "created_at": "2026-11-27T17:56:00.168794",
-    "updated_at": "2026-11-27T17:56:00.168819"
+    "created_at": "2026-11-28T08:00:56.004714",
+    "updated_at": "2026-11-28T08:00:56.004742"
   },
   {
-    "id": 989,
+    "id": 149,
     "repository_id": 1,
-    "pr_number": 91,
-    "head_sha": "031ca6fdef930415e908de3b6d0a2d02e4c13953",
-    "base_sha": "0d39a1ec39bc488476c6bf36febdc736d09e4f05",
-    "title": "feat(auth): add OAuth2 refresh token rotation and session caching #91",
+    "pr_number": 32,
+    "head_sha": "33d8529f7b8db51147ef7dcf581ad54a6dee9fe5",
+    "base_sha": "f4f607ceb189ddcd064be3003f02927f234bfd47",
+    "title": "feat(auth): add OAuth2 refresh token rotation and session caching #32",
     "author": "octocat",
     "state": "COMPLETED",
-    "summary": "Automated Brittle AI multi-agent code review passed for PR #91.\nSecurity agent detected an unescaped SQL statement. Performance agent flagged synchronous I/O. Quality agent verified architectural consistency.",
+    "summary": "Automated Brittle AI multi-agent code review passed for PR #32.\nSecurity agent detected an unescaped SQL statement. Performance agent flagged synchronous I/O. Quality agent verified architectural consistency.",
     "risk_score": 6,
     "recommendation": "REQUEST_CHANGES",
     "security_issues_count": 1,
@@ -155,60 +155,49 @@
         "suggestion": "def get_session_info(self) -> Dict[str, Any]:"
       }
     ],
-    "created_at": "2026-11-27T17:55:53.535795",
-    "updated_at": "2026-11-27T17:55:53.535823"
+    "created_at": "2026-11-28T07:57:30.419409",
+    "updated_at": "2026-11-28T07:57:30.419461"
   },
   {
-    "id": 323,
-    "repository_id": 1,
-    "pr_number": 21,
-    "head_sha": "f72d744d73d583929dd8eb91a1e85364d3a2ce1d",
-    "base_sha": "e9e879f83e38d089548a9524f31f578df7cae075",
-    "title": "feat(auth): add OAuth2 refresh token rotation and session caching #21",
-    "author": "octocat",
+    "id": 89404,
+    "repository_id": 2745,
+    "pr_number": 1,
+    "head_sha": "7da180b6e6c2265b196a365e211112a9c6c02ea7",
+    "base_sha": "3ee77b91adf05c92f64ece32a9f8f0136c484551",
+    "title": "feat(backend): FastAPI multi-agent review pipeline, pgvector, and AST chunker",
+    "author": "arzoosingh147",
     "state": "COMPLETED",
-    "summary": "Automated Brittle AI multi-agent code review passed for PR #21.\nSecurity agent detected an unescaped SQL statement. Performance agent flagged synchronous I/O. Quality agent verified architectural consistency.",
-    "risk_score": 6,
-    "recommendation": "REQUEST_CHANGES",
-    "security_issues_count": 1,
-    "perf_issues_count": 1,
-    "quality_issues_count": 1,
+    "summary": "Brittle AI Review completed across 30 files.\nRisk Score: 3/10 | Recommendation: APPROVE.\nDetected 0 security concerns, 0 performance issues, and 2 quality suggestions.",
+    "risk_score": 3,
+    "recommendation": "APPROVE",
+    "security_issues_count": 0,
+    "perf_issues_count": 0,
+    "quality_issues_count": 2,
     "comments": [
       {
         "id": 1,
-        "file_path": "src/auth/token_service.py",
-        "line_number": 42,
+        "file_path": "backend/app/agents/graph.py",
+        "line_number": 51,
         "side": "RIGHT",
-        "agent_name": "security",
-        "severity": "HIGH",
-        "title": "Unescaped SQL query in token comparison",
-        "comment": "Direct string interpolation permits SQL injection vulnerabilities. Use parameterized queries with SQLAlchemy bind parameters.",
-        "suggestion": "stmt = select(Token).where(Token.hashed_value == token_param)\nresult = await db.execute(stmt)"
+        "agent_name": "quality",
+        "severity": "MEDIUM",
+        "title": "Missing explicit return type annotation on public factory function",
+        "comment": "Repository rules enforce `require_typed_returns: true`. The graph factory function `create_review_graph` does not specify an explicit return type hint, which hinders static type checking (e.g., Mypy/Pyright) and API predictability.",
+        "suggestion": "def create_review_graph() -> Any:"
       },
       {
         "id": 2,
-        "file_path": "src/auth/token_service.py",
-        "line_number": 68,
-        "side": "RIGHT",
-        "agent_name": "performance",
-        "severity": "MEDIUM",
-        "title": "Blocking synchronous Redis call in async route",
-        "comment": "Synchronous redis.set() blocks the asyncio event loop for concurrent clients. Use await aioredis.set().",
-        "suggestion": "await redis_client.set(f'session:{user_id}', token, ex=3600)"
-      },
-      {
-        "id": 3,
-        "file_path": "src/models/session.py",
-        "line_number": 15,
+        "file_path": "backend/app/agents/graph.py",
+        "line_number": 25,
         "side": "RIGHT",
         "agent_name": "quality",
         "severity": "LOW",
-        "title": "Missing return type annotation",
-        "comment": "Repository guidelines require explicit static type hints on all public service methods.",
-        "suggestion": "def get_session_info(self) -> Dict[str, Any]:"
+        "title": "In-place mutation of caller state dictionary in fallback runner",
+        "comment": "In the fallback `CompiledGraph.ainvoke` implementation, the incoming `state` dictionary is mutated directly in-place across intermediate step executions via `.update()`. If the caller passes a reused state dict, this can cause unintended side effects or idempotency bugs. Work with a shallow copy or an explicit updated state accumulator.",
+        "suggestion": "                    current_state = dict(state)\n                    res1 = await nodes[\"retrieve_context\"](current_state)\n                    current_state.update(res1)"
       }
     ],
-    "created_at": "2026-11-27T16:37:58.558196",
-    "updated_at": "2026-11-27T16:37:58.558217"
+    "created_at": "2026-11-27T20:32:03.656923",
+    "updated_at": "2026-11-27T20:32:03.656983"
   }
 ]

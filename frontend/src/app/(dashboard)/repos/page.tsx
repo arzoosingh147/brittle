@@ -6,13 +6,15 @@ import { apiClient } from "@/lib/api-client";
 import { RepoCard } from "@/components/repos/RepoCard";
 import { RepoRulesForm } from "@/components/repos/RepoRulesForm";
 import { AddRepoModal } from "@/components/repos/AddRepoModal";
+import { CodeSearchModal } from "@/components/repos/CodeSearchModal";
 import { Button } from "@/components/ui";
-import { Plus, RefreshCw, FolderGit2, Sparkles } from "lucide-react";
+import { Plus, RefreshCw, FolderGit2, Sparkles, Search } from "lucide-react";
 
 export default function RepositoriesPage() {
   const [repos, setRepos] = useState<Repository[]>([]);
   const [selectedRepoForRules, setSelectedRepoForRules] = useState<Repository | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchRepos = async () => {
@@ -59,15 +61,24 @@ export default function RepositoriesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-100">Connected Repositories</h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Manage vector-indexed repositories, trigger codebase re-indexing, and configure custom rules.
+          <h1 className="text-2xl font-bold tracking-tight text-[#111111]">Connected Repositories</h1>
+          <p className="text-sm text-[#666666] mt-1">
+            Manage vector-indexed codebases, trigger AST chunk re-indexing, and configure custom AI rules.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" onClick={fetchRepos} disabled={isLoading}>
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
             Refresh
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsSearchModalOpen(true)}
+            disabled={repos.length === 0}
+          >
+            <Search className="w-3.5 h-3.5" />
+            AST Code Search
           </Button>
           <Button variant="primary" size="sm" onClick={() => setIsAddModalOpen(true)}>
             <Plus className="w-3.5 h-3.5" />
@@ -77,10 +88,10 @@ export default function RepositoriesPage() {
       </div>
 
       {repos.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-zinc-800 p-12 text-center bg-zinc-950/40">
-          <FolderGit2 className="w-10 h-10 text-zinc-500 mx-auto mb-3" />
-          <h3 className="text-base font-medium text-zinc-200">No repositories connected yet</h3>
-          <p className="text-xs text-zinc-400 mt-1 max-w-md mx-auto mb-5">
+        <div className="rounded-2xl border border-dashed border-[#dcd8cc] p-12 text-center bg-white shadow-2xs">
+          <FolderGit2 className="w-10 h-10 text-[#8a8880] mx-auto mb-3" />
+          <h3 className="text-base font-bold text-[#111111]">No repositories connected yet</h3>
+          <p className="text-xs text-[#666666] mt-1 max-w-md mx-auto mb-5">
             Connect your GitHub repositories to enable AST code chunking, vector embeddings, and multi-agent AI reviews.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -93,7 +104,7 @@ export default function RepositoriesPage() {
               size="sm"
               onClick={() => {
                 handleConnectRepo({
-                  name: "projectecofy",
+                  name: "brittle",
                   owner: "arzoosingh147",
                   default_branch: "main",
                   is_private: false,
@@ -105,8 +116,8 @@ export default function RepositoriesPage() {
                 });
               }}
             >
-              <Sparkles className="w-3.5 h-3.5 text-blue-400 mr-1" />
-              Quick-Connect arzoosingh147/projectecofy
+              <Sparkles className="w-3.5 h-3.5 text-[#111111] mr-1" />
+              Quick-Connect arzoosingh147/brittle
             </Button>
           </div>
         </div>
@@ -137,6 +148,12 @@ export default function RepositoriesPage() {
         onClose={() => setIsAddModalOpen(false)}
         onSuccess={() => {}}
         onConnect={handleConnectRepo}
+      />
+
+      <CodeSearchModal
+        isOpen={isSearchModalOpen}
+        onClose={() => setIsSearchModalOpen(false)}
+        repos={repos}
       />
     </div>
   );

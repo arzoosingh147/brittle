@@ -2,7 +2,7 @@ import logging
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
 from app.repositories.repo_repository import RepoRepository
@@ -41,6 +41,67 @@ class RepoResponse(BaseModel):
     indexing_status: str
     last_indexed_at: Any
     rules: Dict[str, Any]
+
+
+@router.get("/rule-packs/catalog")
+async def get_rule_packs_catalog():
+    """Returns curated security, performance, and architecture compliance rule packs."""
+    return [
+        {
+            "id": "owasp_top_10",
+            "name": "OWASP Top 10 Security Guard",
+            "category": "Security",
+            "badge": "High Security",
+            "description": "Scans and blocks SQL injection patterns, hardcoded secrets, SSRF vulnerabilities, and insecure deserialization.",
+            "rules": {
+                "security_audit": "strict",
+                "detect_secrets": True,
+                "forbidden_libraries": ["pickle", "eval", "os.system", "subprocess.call"],
+                "forbid_raw_sql_interpolation": True,
+                "enforce_https_only": True,
+            },
+        },
+        {
+            "id": "clean_architecture",
+            "name": "Clean Architecture & Standards",
+            "category": "Architecture",
+            "badge": "Maintainability",
+            "description": "Enforces strict type annotations, maximum function length, low cyclomatic complexity, and immutable state conventions.",
+            "rules": {
+                "max_function_lines": 40,
+                "require_typed_returns": True,
+                "forbid_mutable_defaults": True,
+                "enforce_docstrings": True,
+            },
+        },
+        {
+            "id": "async_scalability",
+            "name": "Async & Scalability Pack",
+            "category": "Performance",
+            "badge": "High Throughput",
+            "description": "Detects blocking synchronous calls inside asyncio loops, enforces connection pooling, and prevents memory leaks.",
+            "rules": {
+                "forbid_sync_redis_in_async": True,
+                "detect_n_plus_one_queries": True,
+                "enforce_connection_timeout": True,
+                "max_payload_mb": 10,
+            },
+        },
+        {
+            "id": "enterprise_soc2",
+            "name": "SOC2 & Enterprise Hardened",
+            "category": "Compliance",
+            "badge": "Enterprise",
+            "description": "Comprehensive corporate security posture with token rotation enforcement, audit logging, and zero unauthenticated paths.",
+            "rules": {
+                "enforce_jwt_rotation": True,
+                "require_rbac_middleware": True,
+                "audit_log_mutations": True,
+                "max_function_lines": 50,
+                "forbidden_libraries": ["pickle", "eval", "telnetlib"],
+            },
+        },
+    ]
 
 
 @router.get("", response_model=List[RepoResponse])
@@ -335,3 +396,123 @@ async def delete_repository(repo_id: int, db: AsyncSession = Depends(get_db)):
         logger.warning(f"Database delete_repository unavailable: {e}")
 
     return {"message": "Repository removed successfully", "id": repo_id}
+
+
+@router.get("/{repo_id}/github-prs")
+async def list_github_pull_requests(repo_id: int):
+    """Fetch open pull requests from GitHub for a connected repository."""
+    repo = LocalStore.get_repository(repo_id)
+    if not repo:
+        raise HTTPException(status_code=404, detail="Repository not found")
+
+    owner = repo.get("owner")
+    name = repo.get("name")
+
+    import httpx
+    try:
+        import certifi
+        verify = certifi.where()
+    except Exception:
+        verify = False
+
+    url = f"https://api.github.com/repos/{owner}/{name}/pulls?state=open"
+    headers = {"User-Agent": "Brittle-App", "Accept": "application/vnd.github.v3+json"}
+    try:
+        async with httpx.AsyncClient(timeout=10.0, verify=verify) as client:
+            resp = await client.get(url, headers=headers)
+            if resp.status_code == 200:
+                prs = resp.json()
+                return [
+                    {
+                        "number": pr["number"],
+                        "title": pr["title"],
+                        "author": pr["user"]["login"],
+                        "html_url": pr["html_url"],
+                        "created_at": pr["created_at"],
+                        "head_sha": pr["head"]["sha"] if "head" in pr and "sha" in pr["head"] else "",
+                        "base_sha": pr["base"]["sha"] if "base" in pr and "sha" in pr["base"] else "",
+                    }
+                    for pr in prs
+                ]
+    except Exception as e:
+        logger.warning(f"Failed to fetch GitHub PRs for {owner}/{name}: {e}")
+
+    return []
+
+
+@router.get("/{repo_id}/search")
+async def search_codebase_chunks(
+    repo_id: int,
+    q: str = Query(..., min_length=2, description="Semantic or code symbol search query"),
+    limit: int = 10,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Search indexed codebase AST chunks and symbols using vector embeddings
+    or keyword matching.
+    """
+    repo = LocalStore.get_repository(repo_id)
+    if not repo:
+        raise HTTPException(status_code=404, detail="Repository not found")
+
+    from app.repositories.vector_repository import VectorRepository
+    from app.core.llm import LLMFactory
+
+    results = []
+    try:
+        vector_repo = VectorRepository(db)
+        embedding_model = LLMFactory.get_embedding_model()
+        q_vec = embedding_model.embed_query(q)
+        chunks = await vector_repo.search_similar_chunks(repository_id=repo_id, query_embedding=q_vec, top_k=limit)
+        results = [
+            {
+                "file_path": c.file_path,
+                "start_line": c.start_line,
+                "end_line": c.end_line,
+                "chunk_type": c.chunk_type,
+                "content": c.content[:400],
+            }
+            for c in chunks
+        ]
+    except Exception as e:
+        logger.warning(f"Vector search failed, using local AST fallback: {e}")
+
+    if not results:
+        import os
+        from pathlib import Path
+        workspace_root = Path(__file__).resolve().parent.parent.parent.parent
+        q_lower = q.lower()
+        match_count = 0
+        for root, _, files in os.walk(workspace_root):
+            if any(ignored in root for ignored in ["node_modules", ".next", ".git", "__pycache__", "venv"]):
+                continue
+            for file in files:
+                if file.endswith((".py", ".ts", ".tsx", ".md", ".json", ".sql")):
+                    fpath = Path(root) / file
+                    try:
+                        content = fpath.read_text(encoding="utf-8", errors="ignore")
+                        lines = content.splitlines()
+                        for idx, line in enumerate(lines, 1):
+                            if q_lower in line.lower():
+                                rel_path = str(fpath.relative_to(workspace_root))
+                                start_l = max(1, idx - 2)
+                                end_l = min(len(lines), idx + 2)
+                                snippet = "\n".join(lines[start_l - 1:end_l])
+                                results.append({
+                                    "file_path": rel_path,
+                                    "start_line": start_l,
+                                    "end_line": end_l,
+                                    "chunk_type": "symbol_match",
+                                    "content": snippet[:400],
+                                })
+                                match_count += 1
+                                if match_count >= limit:
+                                    break
+                        if match_count >= limit:
+                            break
+                    except Exception:
+                        pass
+            if match_count >= limit:
+                break
+
+    return {"query": q, "repository_id": repo_id, "results": results}

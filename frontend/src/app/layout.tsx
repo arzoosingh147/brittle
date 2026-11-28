@@ -4,8 +4,8 @@ import "./globals.css";
 import { ShieldCheck, Database, LayoutDashboard } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Brittle — AI Pull Request & Codebase Reviewer",
-  description: "Autonomous multi-agent code reviewer powered by LangGraph, pgvector, and Google Gemini.",
+  title: "Brittle — Multi-Agent Pull Request Reviewer",
+  description: "Autonomous multi-agent code analysis pipeline powered by LangGraph, pgvector, and Google Gemini.",
 };
 
 export default function RootLayout({
@@ -14,41 +14,46 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="bg-zinc-950 text-zinc-100 antialiased min-h-screen flex flex-col" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
+      <body className="bg-[#f8f6f0] text-[#111111] antialiased min-h-screen flex flex-col" suppressHydrationWarning>
         {/* Navigation Bar */}
-        <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
+        <header className="sticky top-0 z-40 border-b border-[#e5e2d9] bg-[#f8f6f0]/95 backdrop-blur-md">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div className="flex items-center gap-8">
-              <Link href="/dashboard" className="flex items-center gap-2.5 font-bold text-lg tracking-tight">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-                  <ShieldCheck className="w-5 h-5" />
+              <Link href="/dashboard" className="flex items-center gap-2.5 font-bold text-lg tracking-tight text-[#111111]">
+                <div className="w-8 h-8 rounded-lg bg-[#111111] flex items-center justify-center text-white shadow-sm">
+                  <ShieldCheck className="w-5 h-5 text-white" />
                 </div>
-                <span>Brittle<span className="text-blue-500 font-mono text-sm ml-1">PR</span></span>
+                <span>
+                  Brittle
+                  <span className="text-[#111111] font-mono text-xs ml-1.5 px-2 py-0.5 rounded-md bg-[#efece4] border border-[#dcd8cc]">
+                    PR
+                  </span>
+                </span>
               </Link>
 
               <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
                 <Link
                   href="/dashboard"
-                  className="px-3 py-1.5 rounded-md text-zinc-300 hover:text-white hover:bg-zinc-800/60 transition-colors flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-lg text-[#555555] hover:text-[#111111] hover:bg-[#efece4] transition-colors flex items-center gap-1.5"
                 >
-                  <LayoutDashboard className="w-4 h-4" />
+                  <LayoutDashboard className="w-4 h-4 text-[#111111]" />
                   Dashboard
                 </Link>
                 <Link
                   href="/repos"
-                  className="px-3 py-1.5 rounded-md text-zinc-300 hover:text-white hover:bg-zinc-800/60 transition-colors flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-lg text-[#555555] hover:text-[#111111] hover:bg-[#efece4] transition-colors flex items-center gap-1.5"
                 >
-                  <Database className="w-4 h-4" />
+                  <Database className="w-4 h-4 text-[#111111]" />
                   Repositories
                 </Link>
               </nav>
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                Agent Pipeline Online
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#059669] bg-[#ecfdf5] border border-[#a7f3d0] px-3 py-1 rounded-full">
+                <span className="w-2 h-2 rounded-full bg-[#059669] animate-pulse" />
+                Agent Pipeline Active
               </div>
             </div>
           </div>
@@ -60,8 +65,8 @@ export default function RootLayout({
         </main>
 
         {/* Footer */}
-        <footer className="border-t border-zinc-800/60 py-6 text-center text-xs text-zinc-500">
-          <p>© 2026 Brittle AI Reviewer — Parallel Multi-Agent Code Review & Vector Store Indexing</p>
+        <footer className="border-t border-[#e5e2d9] py-8 text-center text-xs text-[#8a8880] bg-[#f8f6f0]">
+          <p>© 2026 Brittle — Parallel Multi-Agent Code Review & Vector Store Indexing</p>
         </footer>
       </body>
     </html>

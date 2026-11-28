@@ -9,8 +9,8 @@ class InlineCommentOutput(BaseModel):
     severity: Literal["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] = Field(
         default="MEDIUM", description="Severity classification"
     )
-    title: str = Field(description="Short, impactful headline of the finding")
-    comment: str = Field(description="Actionable explanation of why this is an issue and how to resolve it")
+    title: str = Field(default="Review Finding", description="Short, impactful headline of the finding")
+    comment: str = Field(default="", description="Actionable explanation of why this is an issue and how to resolve it")
     suggestion: Optional[str] = Field(
         default=None, description="Precise code replacement snippet (omit if not applicable)"
     )
