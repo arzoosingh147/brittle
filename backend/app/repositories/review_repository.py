@@ -35,6 +35,13 @@ class ReviewRepository:
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def delete_review(self, review_id: int) -> bool:
+        review = await self.get_review_by_id(review_id)
+        if review:
+            await self.db.delete(review)
+            return True
+        return False
+
     async def create_or_get_review(
         self,
         repository_id: int,

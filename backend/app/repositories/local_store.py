@@ -142,6 +142,26 @@ class LocalStore:
         return review_dict
 
     @classmethod
+    def delete_review(cls, review_id: int) -> bool:
+        reviews = cls._read_json(REVIEWS_FILE)
+        new_reviews = [r for r in reviews if r.get("id") != review_id]
+        if len(new_reviews) < len(reviews):
+            cls._write_json(REVIEWS_FILE, new_reviews)
+            return True
+        return False
+
+    @classmethod
+    def clear_reviews(cls, repo_id: Optional[int] = None) -> int:
+        reviews = cls._read_json(REVIEWS_FILE)
+        if repo_id is not None:
+            new_reviews = [r for r in reviews if r.get("repository_id") != repo_id]
+        else:
+            new_reviews = []
+        count = len(reviews) - len(new_reviews)
+        cls._write_json(REVIEWS_FILE, new_reviews)
+        return count
+
+    @classmethod
     def get_metrics(cls, repo_id: Optional[int] = None) -> Dict[str, Any]:
         reviews = cls.list_reviews(repo_id)
         if not reviews:

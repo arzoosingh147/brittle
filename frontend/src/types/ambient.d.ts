@@ -76,6 +76,19 @@ declare module "lucide-react" {
   export const Check: any;
   export const Sliders: any;
   export const RotateCcw: any;
+  export const Copy: any;
+  export const Search: any;
+  export const Send: any;
+  export const MessageSquare: any;
+  export const Bot: any;
+  export const Download: any;
+  export const Activity: any;
+  export const TrendingDown: any;
+  export const TrendingUp: any;
+  export const Flame: any;
+  export const Layers: any;
+  export const LineChart: any;
+  export const BarChart: any;
   const icons: { [key: string]: any };
   export default icons;
 }

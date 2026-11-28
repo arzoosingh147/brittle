@@ -1,5 +1,29 @@
 [
   {
+    "id": 2745,
+    "github_repo_id": 2930192745,
+    "name": "brittle",
+    "full_name": "arzoosingh147/brittle",
+    "owner": "arzoosingh147",
+    "is_private": false,
+    "default_branch": "main",
+    "indexing_status": "INDEXING",
+    "last_indexed_at": null,
+    "rules": {
+      "max_function_lines": 50,
+      "forbidden_libraries": [
+        "pickle",
+        "eval",
+        "os.system"
+      ],
+      "require_typed_returns": true,
+      "security_audit": "high",
+      "enforce_jwt_rotation": true
+    },
+    "created_at": "2026-11-27T19:53:14.981420",
+    "updated_at": "2026-11-28T05:52:48.852489"
+  },
+  {
     "id": 1233,
     "github_repo_id": 947631233,
     "name": "frontend",

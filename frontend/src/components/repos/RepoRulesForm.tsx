@@ -15,6 +15,8 @@ import {
   Check,
   FileCode,
   RotateCcw,
+  ShieldCheck,
+  Layers,
 } from "lucide-react";
 
 interface RepoRulesFormProps {
@@ -104,6 +106,70 @@ const PREWRITTEN_CATALOG: PrewrittenRule[] = [
   },
 ];
 
+interface RulePack {
+  id: string;
+  name: string;
+  category: "Security" | "Architecture" | "Performance" | "Compliance";
+  badge: string;
+  description: string;
+  rules: Record<string, unknown>;
+}
+
+const COMPLIANCE_RULE_PACKS: RulePack[] = [
+  {
+    id: "owasp_top_10",
+    name: "OWASP Top 10 Security Guard",
+    category: "Security",
+    badge: "High Security",
+    description: "Blocks SQL injection, hardcoded secrets, SSRF vulnerabilities, and insecure deserialization (pickle, eval, exec).",
+    rules: {
+      security_audit_level: "strict",
+      detect_hardcoded_secrets: true,
+      forbidden_libraries: ["pickle", "eval", "exec", "os.system"],
+      prevent_sql_injection: true,
+      enforce_https_only: true,
+    },
+  },
+  {
+    id: "clean_architecture",
+    name: "Clean Architecture & Standards",
+    category: "Architecture",
+    badge: "Maintainability",
+    description: "Enforces strict static return types, maximum 50-line functions, no raw any types, and layered controller separation.",
+    rules: {
+      max_function_lines: 50,
+      require_typed_returns: true,
+      enforce_layered_architecture: true,
+      forbid_raw_any_types: true,
+    },
+  },
+  {
+    id: "async_scalability",
+    name: "High-Throughput Async & Scalability",
+    category: "Performance",
+    badge: "High Performance",
+    description: "Forbids synchronous blocking calls in async event loops, flags N+1 query patterns, and enforces query batching.",
+    rules: {
+      forbid_blocking_sync_calls: true,
+      detect_n_plus_one: true,
+      require_request_timeouts: true,
+    },
+  },
+  {
+    id: "soc2_enterprise",
+    name: "SOC2 & Enterprise Audit Pack",
+    category: "Compliance",
+    badge: "Enterprise",
+    description: "Enforces immutable audit logging, prevents PII leakage into application logs, and requires authentication decorators.",
+    rules: {
+      detect_hardcoded_secrets: true,
+      require_audit_logging: true,
+      forbid_pii_logging: true,
+      security_audit_level: "strict",
+    },
+  },
+];
+
 const PRESET_BUNDLES: Record<string, { label: string; rules: Record<string, unknown> }> = {
   strict: {
     label: "Strict Production (High Security & Perf)",
@@ -158,6 +224,8 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
     return (rulesState["max_function_lines"] as number) || 50;
   });
 
+  const [appliedPackId, setAppliedPackId] = useState<string | null>(null);
+
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -165,6 +233,20 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
   const updateRulesAndSync = (newRules: Record<string, unknown>) => {
     setRulesState(newRules);
     setRulesText(JSON.stringify(newRules, null, 2));
+  };
+
+  const handleApplyRulePack = (pack: RulePack) => {
+    const merged = {
+      ...rulesState,
+      ...pack.rules,
+      ...(customInstructions.trim() ? { custom_guidelines: customInstructions.trim() } : {}),
+    };
+    if (pack.rules["max_function_lines"]) {
+      setMaxFunctionLines(pack.rules["max_function_lines"] as number);
+    }
+    updateRulesAndSync(merged);
+    setAppliedPackId(pack.id);
+    setError(null);
   };
 
   const handleApplyPreset = (presetKey: string) => {
@@ -242,35 +324,35 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <Card className="w-full max-w-2xl bg-zinc-900 border-zinc-700 shadow-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+      <Card className="w-full max-w-2xl bg-[#f8f6f0] border-[#dcd8cc] shadow-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between p-5 border-b border-zinc-800 bg-zinc-950/80">
+        <div className="flex items-center justify-between p-5 border-b border-[#e5e2d9] bg-white">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-blue-600/10 text-blue-400 border border-blue-500/20">
-              <Sliders className="w-5 h-5" />
+            <div className="p-2 rounded-lg bg-[#efece4] text-[#111111] border border-[#dcd8cc]">
+              <Sliders className="w-5 h-5 text-[#111111]" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-zinc-100">Review Rules & AI Guidelines</h2>
-              <p className="text-xs text-zinc-400">
-                Configure review standards and custom instructions for <span className="font-mono text-zinc-200">{repo.full_name}</span>
+              <h2 className="text-base font-bold text-[#111111]">Review Rules & Guidelines</h2>
+              <p className="text-xs text-[#666666]">
+                Configure review standards and custom instructions for <span className="font-mono text-[#111111] font-medium">{repo.full_name}</span>
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-100 p-1 rounded-md transition-colors">
+          <button onClick={onClose} className="text-[#666666] hover:text-[#111111] p-1 rounded-md transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Selector */}
-        <div className="flex items-center gap-2 px-6 pt-4 border-b border-zinc-800/80 bg-zinc-950/40 text-xs">
+        <div className="flex items-center gap-2 px-6 pt-4 border-b border-[#e5e2d9] bg-[#f8f6f0] text-xs">
           <button
             type="button"
             onClick={() => setActiveTab("builder")}
-            className={`flex items-center gap-1.5 pb-2.5 font-medium border-b-2 transition-colors ${
+            className={`flex items-center gap-1.5 pb-2.5 font-semibold border-b-2 transition-colors ${
               activeTab === "builder"
-                ? "border-blue-500 text-blue-400"
-                : "border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "border-[#111111] text-[#111111]"
+                : "border-transparent text-[#666666] hover:text-[#111111]"
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
@@ -279,10 +361,10 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
           <button
             type="button"
             onClick={() => setActiveTab("json")}
-            className={`flex items-center gap-1.5 pb-2.5 font-medium border-b-2 transition-colors ${
+            className={`flex items-center gap-1.5 pb-2.5 font-semibold border-b-2 transition-colors ${
               activeTab === "json"
-                ? "border-blue-500 text-blue-400"
-                : "border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "border-[#111111] text-[#111111]"
+                : "border-transparent text-[#666666] hover:text-[#111111]"
             }`}
           >
             <FileCode className="w-3.5 h-3.5" />
@@ -294,23 +376,91 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
           {activeTab === "builder" ? (
             <>
-              {/* Preset Profile Cards */}
-              <div className="space-y-2">
-                <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-400" /> Pre-written Preset Profiles:
+              {/* Security & Compliance Rule Packs */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-semibold text-[#111111] flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-[#059669]" />
+                    Security & Compliance Rule Packs
+                  </div>
+                  <span className="text-[11px] text-[#8a8880]">One-click preset standards</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {COMPLIANCE_RULE_PACKS.map((pack) => {
+                    const isApplied = appliedPackId === pack.id;
+                    return (
+                      <div
+                        key={pack.id}
+                        onClick={() => handleApplyRulePack(pack)}
+                        className={`p-3 rounded-xl border cursor-pointer select-none transition-all flex flex-col justify-between gap-2.5 ${
+                          isApplied
+                            ? "bg-[#ecfdf5] border-[#a7f3d0] shadow-sm"
+                            : "bg-white border-[#e5e2d9] hover:border-[#111111] shadow-2xs"
+                        }`}
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-xs font-bold text-[#111111] line-clamp-1">{pack.name}</span>
+                            <span
+                              className={`text-[10px] font-medium px-1.5 py-0.5 rounded border shrink-0 ${
+                                pack.category === "Security"
+                                  ? "bg-[#fff1f2] border-[#fecdd3] text-[#e11d48]"
+                                  : pack.category === "Architecture"
+                                  ? "bg-[#eef2ff] border-[#c7d2fe] text-[#4338ca]"
+                                  : pack.category === "Performance"
+                                  ? "bg-[#fffbeb] border-[#fde68a] text-[#d97706]"
+                                  : "bg-[#ecfdf5] border-[#a7f3d0] text-[#059669]"
+                              }`}
+                            >
+                              {pack.badge}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#666666] line-clamp-2 leading-relaxed">
+                            {pack.description}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between pt-1 border-t border-[#f0ede6] text-[11px]">
+                          <span className="font-mono text-[#8a8880] text-[10px]">
+                            {Object.keys(pack.rules).length} rules included
+                          </span>
+                          <span
+                            className={`font-semibold flex items-center gap-1 ${
+                              isApplied ? "text-[#059669]" : "text-[#111111]"
+                            }`}
+                          >
+                            {isApplied ? (
+                              <>
+                                <Check className="w-3 h-3 text-[#059669]" />
+                                Applied
+                              </>
+                            ) : (
+                              "Apply Pack"
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Quick Baseline Profiles */}
+              <div className="space-y-1.5 pt-1">
+                <div className="text-xs font-semibold text-[#111111] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#111111]" /> Baseline Profiles:
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {Object.entries(PRESET_BUNDLES).map(([key, bundle]) => (
                     <button
                       key={key}
                       type="button"
                       onClick={() => handleApplyPreset(key)}
-                      className="p-3 rounded-lg border border-zinc-800 bg-zinc-950/60 hover:bg-zinc-800/60 hover:border-blue-500/50 text-left transition-all group"
+                      className="p-2.5 rounded-lg border border-[#e5e2d9] bg-white hover:border-[#111111] text-left transition-all group"
                     >
-                      <div className="text-xs font-semibold text-zinc-200 group-hover:text-blue-300">
-                        {key === "strict" ? "🛡️ Strict Production" : key === "clean_arch" ? "📐 Clean Arch" : "🚀 Pragmatic Fast"}
+                      <div className="text-xs font-bold text-[#111111] group-hover:text-[#4338ca]">
+                        {key === "strict" ? "Strict Production" : key === "clean_arch" ? "Clean Architecture" : "Pragmatic Speed"}
                       </div>
-                      <div className="text-[11px] text-zinc-400 mt-1 line-clamp-2">
+                      <div className="text-[10px] text-[#666666] mt-0.5 truncate">
                         {bundle.label}
                       </div>
                     </button>
@@ -320,7 +470,7 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
 
               {/* Pre-written Rule Toggles */}
               <div className="space-y-2.5">
-                <div className="text-xs font-semibold text-zinc-300">
+                <div className="text-xs font-semibold text-[#111111]">
                   Pre-written Rule Catalog (Toggle to Add / Remove):
                 </div>
                 <div className="grid grid-cols-1 gap-2">
@@ -330,26 +480,26 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
                       <div
                         key={rule.id}
                         onClick={() => handleTogglePrewritten(rule)}
-                        className={`p-3 rounded-lg border cursor-pointer select-none transition-all flex items-start justify-between gap-3 ${
+                        className={`p-3 rounded-xl border cursor-pointer select-none transition-all flex items-start justify-between gap-3 ${
                           isEnabled
-                            ? "bg-blue-600/10 border-blue-500/40 text-zinc-100"
-                            : "bg-zinc-950/50 border-zinc-800/80 text-zinc-400 hover:border-zinc-700"
+                            ? "bg-[#ecfdf5] border-[#a7f3d0] text-[#111111]"
+                            : "bg-white border-[#e5e2d9] text-[#666666] hover:border-[#dcd8cc]"
                         }`}
                       >
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            {rule.category === "security" && <ShieldAlert className="w-3.5 h-3.5 text-red-400" />}
-                            {rule.category === "perf" && <Zap className="w-3.5 h-3.5 text-amber-400" />}
-                            {rule.category === "quality" && <Code2 className="w-3.5 h-3.5 text-emerald-400" />}
-                            <span className="text-xs font-semibold text-zinc-200">{rule.name}</span>
+                            {rule.category === "security" && <ShieldAlert className="w-3.5 h-3.5 text-[#e11d48]" />}
+                            {rule.category === "perf" && <Zap className="w-3.5 h-3.5 text-[#d97706]" />}
+                            {rule.category === "quality" && <Code2 className="w-3.5 h-3.5 text-[#4338ca]" />}
+                            <span className="text-xs font-bold text-[#111111]">{rule.name}</span>
                           </div>
-                          <p className="text-[11px] text-zinc-400">{rule.description}</p>
+                          <p className="text-[11px] text-[#666666]">{rule.description}</p>
                         </div>
                         <div
                           className={`w-5 h-5 rounded flex items-center justify-center shrink-0 border transition-colors ${
                             isEnabled
-                              ? "bg-blue-600 border-blue-500 text-white"
-                              : "border-zinc-700 bg-zinc-900"
+                              ? "bg-[#111111] border-[#111111] text-white"
+                              : "border-[#dcd8cc] bg-[#f8f6f0]"
                           }`}
                         >
                           {isEnabled && <Check className="w-3 h-3" />}
@@ -361,10 +511,10 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
               </div>
 
               {/* Max Function Lines Config */}
-              <div className="p-3.5 rounded-lg bg-zinc-950/60 border border-zinc-800 flex items-center justify-between gap-4">
+              <div className="p-3.5 rounded-xl bg-white border border-[#e5e2d9] flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs font-medium text-zinc-200">Max Function Length (Lines)</div>
-                  <div className="text-[11px] text-zinc-400">Flag functions that exceed this line count for refactoring.</div>
+                  <div className="text-xs font-semibold text-[#111111]">Max Function Length (Lines)</div>
+                  <div className="text-[11px] text-[#666666]">Flag functions exceeding this line count for refactoring.</div>
                 </div>
                 <div className="flex items-center gap-2">
                   {[30, 50, 80, 100].map((lines) => (
@@ -372,10 +522,10 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
                       key={lines}
                       type="button"
                       onClick={() => handleMaxLinesChange(lines)}
-                      className={`px-2.5 py-1 rounded text-xs font-mono transition-colors ${
+                      className={`px-3 py-1 rounded-md text-xs font-mono transition-colors ${
                         maxFunctionLines === lines
-                          ? "bg-blue-600 text-white font-bold"
-                          : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                          ? "bg-[#111111] text-white font-bold"
+                          : "bg-[#efece4] text-[#111111] hover:bg-[#e2ded2]"
                       }`}
                     >
                       {lines}
@@ -386,16 +536,16 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
 
               {/* Natural Language / Custom Prompt Guidelines */}
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-zinc-200 flex items-center justify-between">
+                <label className="text-xs font-semibold text-[#111111] flex items-center justify-between">
                   <span>Custom Written AI Instructions & Guidelines</span>
-                  <span className="text-[11px] text-zinc-500 font-normal">Plain English prompt instructions</span>
+                  <span className="text-[11px] text-[#8a8880] font-normal">Plain English prompt instructions</span>
                 </label>
                 <textarea
                   rows={3}
                   value={customInstructions}
                   onChange={(e) => handleCustomInstructionsChange(e.target.value)}
-                  placeholder="e.g. 'Prefer Zod schemas for validation. All database models must inherit from TimestampMixin. Write helpful, friendly review feedback.'"
-                  className="w-full text-xs rounded-md bg-zinc-950 border border-zinc-800 text-zinc-200 placeholder-zinc-500 p-3 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  placeholder="e.g. 'Prefer Zod schemas for validation. All database models must inherit from TimestampMixin.'"
+                  className="w-full text-xs rounded-xl bg-white border border-[#dcd8cc] text-[#111111] placeholder-[#8a8880] p-3 focus:outline-none focus:ring-1 focus:ring-[#111111]"
                 />
               </div>
             </>
@@ -403,18 +553,18 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
             /* JSON Tab */
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-zinc-400">Raw JSON rules structure:</span>
+                <span className="text-[#666666]">Raw JSON rules structure:</span>
                 <button
                   type="button"
                   onClick={() => handleApplyPreset("strict")}
-                  className="text-blue-400 hover:text-blue-300 flex items-center gap-1 text-[11px]"
+                  className="text-[#111111] hover:text-[#4338ca] flex items-center gap-1 text-[11px] font-medium"
                 >
                   <RotateCcw className="w-3 h-3" /> Reset to Strict Profile
                 </button>
               </div>
               <textarea
                 rows={14}
-                className="w-full font-mono text-xs bg-zinc-950 border border-zinc-800 rounded p-3 text-zinc-200 focus:outline-none focus:border-blue-500 leading-relaxed"
+                className="w-full font-mono text-xs bg-white border border-[#dcd8cc] rounded-xl p-3 text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#111111] leading-relaxed"
                 value={rulesText}
                 onChange={(e) => handleJsonTextChange(e.target.value)}
               />
@@ -422,7 +572,7 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
           )}
 
           {error && (
-            <div className="flex items-center gap-2 p-3 rounded bg-red-500/10 border border-red-500/20 text-xs text-red-400">
+            <div className="flex items-center gap-2 p-3 rounded-lg bg-[#fff1f2] border border-[#fecdd3] text-xs text-[#e11d48]">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -430,8 +580,8 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="flex items-center justify-between p-4 border-t border-zinc-800 bg-zinc-950/80">
-          <div className="text-xs text-zinc-500">
+        <div className="flex items-center justify-between p-4 border-t border-[#e5e2d9] bg-white">
+          <div className="text-xs text-[#666666]">
             {Object.keys(rulesState).length} active rule{Object.keys(rulesState).length === 1 ? "" : "s"}
           </div>
           <div className="flex items-center gap-2.5">
@@ -439,7 +589,7 @@ export const RepoRulesForm = ({ repo, onSave, onClose }: RepoRulesFormProps) => 
               Cancel
             </Button>
             <Button variant="primary" size="sm" onClick={handleSave} disabled={isSaving}>
-              <Save className="w-3.5 h-3.5" />
+              <Save className="w-3.5 h-3.5 mr-1" />
               {isSaving ? "Saving Rules..." : "Save Rules"}
             </Button>
           </div>
